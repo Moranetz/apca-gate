@@ -62,6 +62,14 @@ Greys on a `#1a1f2b` ground, with one light-mode row for comparison:
 
 The same 4.5:1 is worth Lc 72 on white and Lc 36 on this ground. Reaching Lc 75 with grey text takes 10.6:1 here, 11.7:1 on `#121212` and 12.9:1 on pure black.
 
+## In a Swift app
+
+`swift/APCA.swift` is the same calculation in one file. Copy it into an app and call `APCA.lc(text: 0x868686, background: 0x1a1f2b)`. It is checked against the same 512 reference values:
+
+```
+swiftc swift/APCA.swift swift/main.swift -o apca-swift && ./apca-swift tests/reference_apca_w3_0.1.9.json
+```
+
 ## The ladder
 
 Levels and wording are condensed from the APCA use-case levels published by its author. Font sizes assume a Helvetica-like face.
@@ -75,6 +83,25 @@ Levels and wording are condensed from the APCA use-case levels published by its 
 | Lc 30 | absolute minimum for any text: placeholder, disabled and spot text only |
 
 Under Lc 30 the script reports the pair as unusable for text at any size.
+
+## A real one
+
+[WeighIt](https://github.com/Moranetz/WeighIt) is my own app. Its small captions scored Lc 32 on the first, nearly black sky, and Lc 26 after the sky turned blue. A lighter colour that passed WCAG 2 at 5.3:1 still only reached Lc 50. `#C9BEB2` reaches 61.
+
+## Screens for the evening
+
+`night.py` asks how much blue-ish light a colour pair could lose before it stops being readable:
+
+```
+python3 night.py "#000000" "#ffffff"
+```
+
+```
+now        Lc 106.0, estimated night light 0.9000 (full white screen = 1)
+could be   #000000 on #ffbf00, Lc 75.3, 4.9x less
+```
+
+The contrast half matches the reference below. The light half is an estimate from a textbook model of the eye and typical phone colours. Use it to compare two palettes. It can't tell you what a screen does to anyone's sleep.
 
 ## How it is verified
 

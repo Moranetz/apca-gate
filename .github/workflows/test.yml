@@ -35,3 +35,10 @@ jobs:
       - run: npm install --no-save apca-w3@0.1.9
       - run: node tools/gen_reference.mjs > regenerated.json
       - run: python3 tools/compare_reference.py regenerated.json tests/reference_apca_w3_0.1.9.json
+
+  swift:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: swiftc swift/APCA.swift swift/main.swift -o apca-swift
+      - run: ./apca-swift tests/reference_apca_w3_0.1.9.json
