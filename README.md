@@ -14,7 +14,10 @@ APCA is a proposal, and a pass from this tool certifies nothing. It also can't a
 
 ## Run it
 
+You need Python 3.10 or newer. Download the one file, then give it two colours:
+
 ```
+curl -O https://raw.githubusercontent.com/Moranetz/apca-gate/main/apca.py
 python3 apca.py "#868686" "#1a1f2b" --require 60
 ```
 
@@ -29,7 +32,7 @@ python3 apca.py "#868686" "#1a1f2b" --require 60
 
 The first colour is the text and the second is the background. Lc is negative for light text on a dark ground, and the gate compares its magnitude.
 
-To check a whole palette, declare the pairs in a JSON file and pass it with `--tokens`:
+To check a whole palette, list the pairs in a JSON file and pass it with `--tokens`. Add `--require 60` to set a level for pairs that don't have their own:
 
 ```
 python3 apca.py --tokens tokens.example.json
@@ -44,13 +47,13 @@ python3 apca.py --tokens tokens.example.json
 }
 ```
 
-The example file ships with four pairs, and two of them fail on purpose, so the command above exits 1.
+`tokens.example.json` in this repository has four pairs, and two of them fail on purpose, so the command above exits 1.
 
 | Exit code | Meaning |
 |---|---|
 | 0 | every pair with a `require` level cleared it |
 | 1 | at least one pair fell short |
-| 2 | the input could not be read: bad colour, bad token file, bad arguments |
+| 2 | the input could not be read, or no pair had a level to meet |
 
 Colours are `#RGB` or `#RRGGBB`. Alpha is rejected, because the result would depend on what sits underneath.
 

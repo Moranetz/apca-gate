@@ -183,7 +183,7 @@ def test_passing_token_file_exits_zero(tmp_path):
     f.write_text(json.dumps([{"text": "#DEDEDE", "bg": "#121212", "require": 75}]))
     r = run("--tokens", str(f))
     assert r.returncode == 0
-    assert "1 pairs checked, 0 failing." in r.stdout
+    assert "1 pair checked, 0 failing." in r.stdout
 
 
 @pytest.mark.parametrize("content", [
@@ -232,3 +232,38 @@ def test_readme_sample_output_is_what_the_script_prints():
 def test_readme_ladder_matches_the_code():
     for level, meaning in apca.LADDER:
         assert f"| Lc {level} | {meaning} |" in README
+
+
+def _tokens(tmp_path, content):
+    f = tmp_path / "t.json"
+    f.write_text(content)
+    return str(f)
+
+
+def test_require_applies_to_token_pairs_without_their_own_level(tmp_path):
+    f = _tokens(tmp_path, '[{"text": "#868686", "bg": "#1a1f2b"}, {"text": "#868686", "bg": "#1a1f2b", "require": 30}]')
+    r = run("--tokens", f, "--require", "60")
+    assert r.returncode == 1 and "2 pairs checked, 1 failing." in r.stdout
+
+
+@pytest.mark.parametrize("content", [
+    "[]",
+    '{"pairs": []}',
+    '[{"text": "#868686", "bg": "#1a1f2b"}]',
+    '[{"text": "#868686", "bg": "#1a1f2b", "requires": 60}]',
+    '[{"text": "#868686", "bg": "#1a1f2b", "require": 0}]',
+])
+def test_a_file_that_gates_nothing_does_not_pass(tmp_path, content):
+    r = run("--tokens", _tokens(tmp_path, content))
+    assert r.returncode == 2 and "Traceback" not in r.stderr
+
+
+def test_pairs_without_a_level_are_counted(tmp_path):
+    f = _tokens(tmp_path, '[{"text": "#fff", "bg": "#000", "require": 60}, {"text": "#868686", "bg": "#1a1f2b"}]')
+    r = run("--tokens", f)
+    assert r.returncode == 0 and "1 had no level to meet" in r.stdout
+
+
+def test_an_impossible_level_is_an_input_error():
+    for level in ("0", "-5", "600", "nan"):
+        assert run("#868686", "#1a1f2b", "--require", level).returncode == 2

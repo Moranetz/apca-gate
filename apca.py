@@ -11,10 +11,12 @@ Usage
   apca.py "#DEDEDE" "#121212"                one pair: text on background
   apca.py "#DEDEDE" "#121212" --require 75   gate the pair at an Lc level
   apca.py --tokens tokens.json               every declared pair in a token file
+  apca.py --tokens tokens.json --require 60  the same, with a level for pairs that don't set one
   apca.py --selftest                         verify this implementation
 
 Exit codes: 0 every gated pair passes, 1 a pair fails its required level,
-2 the input could not be read (bad colour, bad token file, bad arguments).
+2 the input could not be read (bad colour, bad token file, bad arguments) or
+a token file had nothing to gate.
 
 Algorithm: APCA-W3 0.1.9 (0.0.98G-4g-base-W3), Andrew Somers / Myndex.
 Constants verified 2026-09-15 against the SAPC-APCA LaTeX specification and
@@ -149,9 +151,15 @@ def _report_pair(txt, bg, required=None, label=None):
         print("  ** DISAGREEMENT: passes WCAG 2 at 4.5:1, under the APCA minimum for content text (Lc 60).")
     if required is not None:
         passed = verdict(value, required)
-        print(f"  gate    needs Lc {required} → {'PASS' if passed else 'FAIL'}")
+        print(f"  gate    needs Lc {required:g} → {'PASS' if passed else 'FAIL'}")
         return passed
     return True
+
+
+def _check_level(level):
+    """Lc tops out near 108, and a level of 0 or less would pass anything."""
+    if not 0 < level <= 108:
+        raise ValueError(f"the required level must be above 0 and no more than 108, got {level:g}")
 
 
 def _load_tokens(path):
@@ -164,6 +172,8 @@ def _load_tokens(path):
     pairs = data.get("pairs") if isinstance(data, dict) else data
     if not isinstance(pairs, list):
         raise ValueError(f"{path}: expected a list of pairs or {{\"pairs\": [...]}}")
+    if not pairs:
+        raise ValueError(f"{path}: no pairs in this file, so nothing was checked")
     for i, entry in enumerate(pairs, 1):
         if not isinstance(entry, dict) or "text" not in entry or "bg" not in entry:
             raise ValueError(f"{path}: pair {i} needs \"text\" and \"bg\"")
@@ -171,6 +181,8 @@ def _load_tokens(path):
         req = entry.get("require")
         if req is not None and (isinstance(req, bool) or not isinstance(req, (int, float))):
             raise ValueError(f"{path}: pair {i} \"require\" must be a number, got {req!r}")
+        if req is not None:
+            _check_level(req)
     return pairs
 
 
@@ -178,8 +190,8 @@ def main():
     p = argparse.ArgumentParser(description="APCA contrast gate (APCA-W3 0.1.9)")
     p.add_argument("text", nargs="?", help="text colour, hex")
     p.add_argument("bg", nargs="?", help="background colour, hex")
-    p.add_argument("--require", type=int, default=None,
-                   help="required Lc level for this pair (90/75/60/45/30)")
+    p.add_argument("--require", type=float, default=None,
+                   help="required Lc level (90/75/60/45/30). With --tokens, used for pairs that don't set their own")
     p.add_argument("--tokens", help="JSON file: {\"pairs\":[{\"label\":..,\"text\":..,\"bg\":..,\"require\":60}]}")
     p.add_argument("--selftest", action="store_true", help="verify against apca-w3 reference values")
     a = p.parse_args()
@@ -188,14 +200,20 @@ def main():
         sys.exit(_selftest())
 
     try:
+        if a.require is not None:
+            _check_level(a.require)
         if a.tokens:
             pairs = _load_tokens(a.tokens)
-            failures = 0
+            failures = ungated = 0
             for entry in pairs:
-                ok = _report_pair(entry["text"], entry["bg"],
-                                  entry.get("require"), entry.get("label"))
+                level = a.require if entry.get("require") is None else entry["require"]
+                ok = _report_pair(entry["text"], entry["bg"], level, entry.get("label"))
                 failures += 0 if ok else 1
-            print(f"\n{len(pairs)} pairs checked, {failures} failing.")
+                ungated += level is None
+            print(f"\n{len(pairs)} pair{'' if len(pairs) == 1 else 's'} checked, {failures} failing."
+                  + (f" {ungated} had no level to meet, so couldn't fail." if ungated else ""))
+            if ungated == len(pairs):
+                raise ValueError("nothing was gated. Give the pairs a \"require\" level, or pass --require 60")
             sys.exit(1 if failures else 0)
 
         if not (a.text and a.bg):
