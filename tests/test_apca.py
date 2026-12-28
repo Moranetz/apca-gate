@@ -267,3 +267,10 @@ def test_pairs_without_a_level_are_counted(tmp_path):
 def test_an_impossible_level_is_an_input_error():
     for level in ("0", "-5", "600", "nan"):
         assert run("#868686", "#1a1f2b", "--require", level).returncode == 2
+
+
+def test_report_survives_a_windows_code_page():
+    import os
+    run = subprocess.run([sys.executable, str(ROOT / "apca.py"), "#000000", "#ffffff"],
+                         capture_output=True, env={**os.environ, "PYTHONIOENCODING": "cp1252"})
+    assert run.returncode == 0, run.stderr.decode(errors="replace")

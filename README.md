@@ -27,7 +27,7 @@ python3 apca.py "#868686" "#1a1f2b" --require 60
   clears  Lc 30, absolute minimum for any text: placeholder, disabled and spot text only
   WCAG 2  4.52:1  PASS at 4.5:1
   ** DISAGREEMENT: passes WCAG 2 at 4.5:1, under the APCA minimum for content text (Lc 60).
-  gate    needs Lc 60 → FAIL
+  gate    needs Lc 60 -> FAIL
 ```
 
 The first colour is the text and the second is the background. Lc is negative for light text on a dark ground, and the gate compares its magnitude.

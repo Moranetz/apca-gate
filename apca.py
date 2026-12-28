@@ -151,7 +151,7 @@ def _report_pair(txt, bg, required=None, label=None):
         print("  ** DISAGREEMENT: passes WCAG 2 at 4.5:1, under the APCA minimum for content text (Lc 60).")
     if required is not None:
         passed = verdict(value, required)
-        print(f"  gate    needs Lc {required:g} → {'PASS' if passed else 'FAIL'}")
+        print(f"  gate    needs Lc {required:g} -> {'PASS' if passed else 'FAIL'}")
         return passed
     return True
 
