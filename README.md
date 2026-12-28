@@ -2,8 +2,6 @@
 
 [![tests](https://github.com/Moranetz/apca-gate/actions/workflows/test.yml/badge.svg)](https://github.com/Moranetz/apca-gate/actions/workflows/test.yml)
 
-A design can pass the rule and still be hard to read.
-
 The usual web standard asks for a contrast score of 4.5. Grey #868686 on a dark blue background scores 4.52, so a designer can tick the box and move on. APCA, a newer model of how people see contrast, gives the same pair 35.6 and asks for 60 when the text is meant to be read. On white, the same passing score is worth about twice as much.
 
 This is one Python file for anyone building a dark screen. It prints both scores side by side and fails the pair that misses your level, so the disagreement is hard to scroll past. I ran it on WeighIt, my own app, and its small captions failed. My first lighter colour passed the old rule and failed the new one again.
