@@ -1,5 +1,9 @@
 # apca.py, a contrast gate that does not lie in the dark
 
+<img src="docs/pass.jpg" width="440" alt="An eye chart in grey letters on dark blue reading CAN YOU READ THIS? PROBABLY, NOT FOR LONG, AND NOT AT NIGHT. A blue prize ribbon on it says PASS 4.52.">
+
+<sub>The letters are `#868686` on `#1a1f2b`, the pair described below.</sub>
+
 [![tests](https://github.com/Moranetz/apca-gate/actions/workflows/test.yml/badge.svg)](https://github.com/Moranetz/apca-gate/actions/workflows/test.yml)
 
 The usual web standard asks for a contrast score of 4.5. Grey #868686 on a dark blue background scores 4.52, so a designer can tick the box and move on. APCA, a newer model of how people see contrast, gives the same pair 35.6 and asks for 60 when the text is meant to be read. On white, the same passing score is worth about twice as much.
