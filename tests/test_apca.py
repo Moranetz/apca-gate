@@ -186,6 +186,12 @@ def test_passing_token_file_exits_zero(tmp_path):
     assert "1 pair checked, 0 failing." in r.stdout
 
 
+def test_token_file_saved_with_a_byte_order_mark_is_read(tmp_path):
+    f = tmp_path / "t.json"
+    f.write_text('[{"label": "本文", "text": "#DEDEDE", "bg": "#121212", "require": 75}]', encoding="utf-8-sig")
+    assert run("--tokens", str(f)).returncode == 0
+
+
 @pytest.mark.parametrize("content", [
     "{not json",
     '{"pairs": "nope"}',

@@ -164,7 +164,7 @@ def _check_level(level):
 
 def _load_tokens(path):
     """Read and validate a token file before anything is printed."""
-    with open(path) as f:
+    with open(path, encoding="utf-8-sig") as f:
         try:
             data = json.load(f)
         except json.JSONDecodeError as e:
