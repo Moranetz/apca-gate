@@ -42,6 +42,8 @@ def test_unreadable_pair_and_bad_input_exit_differently():
     assert run("#847A6E", "#2C2F6E").returncode == 1
     assert run("nope", "#000000").returncode == 2
     assert run("#fff", "#000", "--ink", "3").returncode == 2
+    for level in ("0", "nan", "500"):
+        assert run("#fff", "#000", "--require", level).returncode == 2
 
 
 def test_readme_example_is_current():

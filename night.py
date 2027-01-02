@@ -8,7 +8,7 @@ a textbook curve for the eye's melanopsin cells and typical phone colours, not y
 Compare two palettes with it. Don't quote it as lux or as an effect on sleep.
 """
 import argparse, math, sys
-from apca import _hex_to_rgb, lc
+from apca import _check_level, _hex_to_rgb, lc
 
 INK = 0.10   # share of the screen that is text; override with --ink
 PRIMARIES = {"r": (613.0, 17.0), "g": (533.0, 25.0), "b": (465.0, 16.0)}  # nm centre, spread
@@ -77,6 +77,7 @@ def main():
     p.add_argument("--ink", type=float, default=INK, help="share of the screen that is text, default 0.10")
     a = p.parse_args()
     try:
+        _check_level(a.require)
         if not 0 <= a.ink <= 1:
             raise ValueError("--ink must be between 0 and 1")
         now, start = page(a.text, a.bg, a.ink), abs(lc(a.text, a.bg))
